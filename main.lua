@@ -25,7 +25,7 @@ local Input                 =   require "modules.input"             -- checked
 
 
 local BootState             =   require "states.BootState"          --
-local MenuState             =   require "states.MenuMakerState"
+local MenuState             =   require "states.MenuState"
 
 local states                = {    
     boot        = BootState:new(),
