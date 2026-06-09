@@ -22,10 +22,14 @@ Log.quiet()
 --     ["-"] = Log.VERBOSE,
 local StateMachine          =   require "foundation.StateMachine"   -- checked
 local Input                 =   require "modules.input"             -- checked
+
+
 local BootState             =   require "states.BootState"          --
+local MenuState             =   require "states.MenuMakerState"
 
 local states                = {    
-    boot        = BootState:new()
+    boot        = BootState:new(),
+    menuMaker   = MenuState:new()
 }
 
 local game = {
