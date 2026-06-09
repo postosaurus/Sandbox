@@ -1,0 +1,28 @@
+# LÖVE build artifacts
+*.love
+*.exe
+*.app
+*.zip
+build/
+dist/
+
+.extra
+
+# OS cruft
+.DS_Store
+Thumbs.db
+*~
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs
+*.log
+
+# Claude Code local settings (machine-specific)
+.claude/settings.local.json
+settings.*
+
