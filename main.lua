@@ -12,9 +12,9 @@ print("\27[33m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 print("\27[36m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~SANDBOX RUN~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
 print("\27[37m")
 log(1, ":", "Log loaded.", "@core")
-Log.levels.default = Log.DEBUG
-Log.focus("bootState", "layout", "panel")
-Log.quiet()
+Log.levels.default = Log.INFO
+Log.focus("")
+Log.quiet("bootState")
 --     ["x"] = Log.ERROR,
 --     ["!"] = Log.WARN,
 --     [":"] = Log.INFO
@@ -86,7 +86,28 @@ function love.update(dt)
     end
     if game.input:wasPressed('q') then
         game.debug = not game.debug
-        log(1, ":", game.debug and "Debug on" or "@cyan Debug off", "@core")
+        -- Log.levels.default = Log.DEBUG
+        log(1, ":", game.debug and " Debug on" or "@cyan Debug off", "@core")
+    end
+    if game.debug then
+        local log_level = Log.levels.default
+        if game.input:wasPressed("+") then
+            log_level = log_level + 1
+            if log_level > Log.VERBOSE then
+                Log.levels.default = Log.ERROR
+            end            
+            log(1, "!", "@white switched debug level to ", Log.dict[log_level], "@core")
+            Log.levels.default = log_level
+        elseif game.input:wasPressed("-") then
+            log_level = log_level - 1
+            if log_level < Log.ERROR then
+                Log.levels.default = Log.VERBOSE
+            end
+            log(2, ":", "", "@core")
+            log(1, "!", "@white switched debug level to ", Log.dict[log_level], "@core")
+            Log.levels.default = log_level
+        end
+        
     end
     
    
