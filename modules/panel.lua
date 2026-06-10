@@ -1,6 +1,8 @@
 -- modules/panel/init.lua   (require "modules.panel")
 --
 -- deps: love.*  (no foundation/module deps)
+local log = require "foundation.log"
+
 local Panel = {}
 Panel.__index = Panel
 
@@ -77,13 +79,13 @@ function Panel:attach(component)  -- getting a ready instance handed, here have 
   return component
 end
 
-function Panel:get(component)
+function Panel:get(componentName)
   for i, c in ipairs(self.components) do
-    if c.name == self.components[i].name then
+    if componentName == self.components[i].name then
       return c
     end
   end
-  log(2, "!", "no component found @dim", component.. "@reset", "@panel")
+  log(2, "!", "no component found @dim", componentName .. "@reset", "@panel")
 end
 
 function Panel:update(dt, input)

@@ -1,30 +1,25 @@
 -- modules/button.lua
+-- A Button is a preset: a Panel that comes with hover + click behaviour already
+-- attached. Order matters -- Hover restores the resting colour, Click overrides
+-- it while held, giving click > hover > rest with no field collision.
 
-local log       = require   "foundation.log"
-local Panel     = require   "modules.panel"
-
--- LuaJIT/Lua 5.1 expose this as the global `unpack`; 5.2+ moved it to table.unpack
-local unpack    = table.unpack or unpack
+local Panel          = require "modules.panel"
+local HoverComponent = require "modules.components.hoverComponent"
+local ClickComponent = require "modules.components.clickComponent"
 
 local Button    = setmetatable({}, { __index = Panel })
 Button.__index  = Button
 Button.name     = "Button"
 
 function Button:new(def)
-    def = def or {}              
-         
-    return Panel.new(self, def)    
-end
+    def = def or {}
+        def.name = def.name or Button.name
+    local button = Panel.new(self, def)
 
-function Button:update(dt, input)
-    log(1, "-", "input:", input and "@green true" or "@red false", "@button")
-    for _, component in ipairs(self.components) do
-        component:update(dt, input)
-    end
-end
+    button:attach(HoverComponent:new{ hoverColor = def.hoverColor or def.selectColor })
+    button:attach(ClickComponent:new{ clickColor = def.clickColor, onSelect = def.onSelect })
 
-function Button:render(ctx) 
-    Panel.render(self, ctx)
+    return button
 end
 
 return Button

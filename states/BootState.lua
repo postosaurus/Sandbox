@@ -4,9 +4,7 @@ local utils         =   require "foundation.util"
 local Layout        =   require "modules.layout"
 local Button        =   require "modules.button"
 local Panel         =   require "modules.panel"
-local Hover         =   require "modules.components.hover"
-local Dragable      =   require "modules.components.dragable"
-local Interactable  =   require "modules.components.interactable"
+local DragComponent =   require "modules.components.dragComponent"
 
 
 local BootState = setmetatable({}, { __index = BaseState })
@@ -39,14 +37,14 @@ function BootState:enter(enterParams)
                   h     = 240,
         textCentered    = true,
         text            = "Click me",
+        clickColor      = {1, 0, 0, 1},
         onSelect        = function()
             -- self.game.stateMachine:change("menuMaker")
-            log(2, "!", "Click", "@BootState")
+            log(2, "!", "here we need to push Actions to an actionsystem", "@BootState")
         end
     })
-    self.button:attach(Interactable:new({isDragable = true, showAll= true}))
-
-
+    -- Button already has hover + click; add drag to make it draggable too.
+    self.button:attach(DragComponent:new())
 end
 
 function BootState:update(dt)

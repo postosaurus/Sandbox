@@ -16,8 +16,7 @@ Component.name    = "Component"
 -- assigned by Panel:attach when the component is attached to a panel.
 function Component:new(def)
     log(2, ">", "Component created", "@component")
-    def = def or {}
-        def.parent      = nil    -- placeholder
+    def = def or {}        
         def.attachdd    = false
     return setmetatable(def, self)
 end

@@ -1,6 +1,6 @@
 -- templates/module/init.lua
 --
--- A module is a FOLDER with an init.lua. Copy this folder into modules/,
+-- A module is a FOLDER with an init.lua or a single file. Copy this folder or file into modules/,
 -- rename it, and `require "modules.<yourname>"` loads this file.
 --
 -- THE RULE (see CONVENTIONS.md): depend only on other foundation/ + modules/
