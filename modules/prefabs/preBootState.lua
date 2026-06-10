@@ -7,7 +7,8 @@ return {
         padding     = 30,         
         x = 0 , y= 0,
         fullscreen  = true,        
-        text= "Hello world\nCore is running, here is some options to escape.",
+        text= "Hello world!\nCore is running, here is not much to see.\n"
+        .."Try clicking that button over there.",
         --could have a shader attached
     },
     {
@@ -26,22 +27,10 @@ return {
             Click = {
                 clickColor      = {1, 0, 0, 1},
                 onSelect        = { 
-                    type    = "changeState", 
-                    state   = "menuMaker"
+                    type   = "changeState", 
+                    data   = "menuMaker"
                 }        
             }
         }
-    },
-
-    -- {
-    --     type = "Layout",
-    --     name = "layout",
-    --     w = 900, h = 600,       --WINOW size needs to be hardcoded. no reference to game at the moment
-    --     padding=4,
-    --     fullscreen = true,
-    --     elements = {
-    --         { name = "box",  order = 1, xFactor = 1, yFactor = .5 },
-    --         { name = "box2", order = 2, xFactor = 1, yFactor = .5 }
-    --     }            
-    -- }
+    }
 }

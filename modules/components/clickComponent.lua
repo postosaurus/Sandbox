@@ -6,7 +6,8 @@
 -- the precedence falls out as click > hover > rest with no shared-field fight.
 
 local log                     =   require "foundation.log"
-
+local utils                     = require "foundation.util"
+local tprint = utils.tprint
 local Component               =   require "modules.component"
 local ClickComponent          =   setmetatable({}, { __index = Component })
 ClickComponent.__index        =   ClickComponent
@@ -35,9 +36,13 @@ function ClickComponent:update(dt, input)
     
     -- we need input/event control
     if input:mouseWasReleased(1) then
-        if self.clicked and over then 
-            -- self:onSelect() 
-            log(0, "x", "Line 39: we need an action system tehre is no more onSelect function")
+        if self.clicked and over then
+            log(0, "!", "Click we start the chain", "@click")
+            log(0, ":", tprint(self.onSelect), "@click")
+
+            --adventourus referencing but it works, I'll find a better way to do this
+            local homeState = self.parent.game.stateMachine:getCurrentState()
+            homeState.actionSystem:push(self.onSelect)
         end
         self.clicked = false
     end

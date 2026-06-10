@@ -20,9 +20,9 @@ function Prefab.doTheMagic(game, prefabName)
     local prefabDatatabel   = require(moduleName)
 
     for _, prefab in ipairs(prefabDatatabel) do
-        if not prefab.type then goto continue end
-        
+        if not prefab.type then goto continue end        
         if objRegistry[prefab.type] then
+            
             --checking for Layout 
             if prefab.type == 'Layout' then
                 
@@ -35,10 +35,11 @@ function Prefab.doTheMagic(game, prefabName)
                     layout:add(el.order, el.name, el.xFactor, el.yFactor)
                 end
                 layout:make()
-                
+                -- layout.game = game
+
                 table.insert(theList, layout)
             else
-
+                --> Not a layer here
                 log(0, ":", utils.tprint(prefab.x), "@prefab")
                 local inst = objRegistry[prefab.type]:new(prefab)
                 if prefab.components then
@@ -49,6 +50,7 @@ function Prefab.doTheMagic(game, prefabName)
                         inst:attach(comp)
                     end
                 end
+                inst.game = game
                 table.insert(theList, inst)                
             end 
         else

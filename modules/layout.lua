@@ -3,6 +3,7 @@
 -- deps: foundation.log, modules.panel, love.*
 local Panel             =   require "modules.panel"
 local log               =   require "foundation.log"
+local utils             =   require "foundation.util"
 
 local Layout            = {}
 Layout.__index          = Layout
@@ -18,12 +19,14 @@ function Layout:new(def)
         def.elements    = def.elements      or {} -- def table for Panel creation
         def.panels      = def.panels        or {} -- hold Panel instances        
         def.fullscreen  = def.fullscreen    or false
-    return setmetatable(self, def)
+    return setmetatable(def, self)
 end
 
 -- adds an element to the layout
 function Layout:add(order, name, xFactor, yFactor)
-    log(2, ">", "Layout:add()"..tostring(order, name, xFactor, yFactor), "@layout")
+    log(2, ">", "Layout:add()", order, name, xFactor, yFactor)
+    
+    -- log(2, ">", "Layout:add()"..tostring(order.. name.. xFactor .. yFactor), "@layout")
     table.insert(self.elements, {
         order        = order,         
         name         = name,

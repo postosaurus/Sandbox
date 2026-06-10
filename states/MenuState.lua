@@ -26,6 +26,7 @@ function MenuState:enter(enterParams)
         padding             =   5
     })
 
+    -- something buggy with the layout...
     self.layout:add(1, "inventory",    .6, .6)
     self.layout:add(2, "description",  .4, .6)
     self.layout:add(3, "help",          1, .4)
@@ -34,8 +35,8 @@ function MenuState:enter(enterParams)
 end
 
 function MenuState:render()
-
     self.layout:render(self.game)
+    
 end
 
 return MenuState
