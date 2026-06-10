@@ -8,19 +8,19 @@ Panel.__index = Panel
 local unpack = table.unpack or unpack
 
 -- – Default values for a plain Panel
-NAME                  = "Panel"
-DEFAULT_TEXT          = false
-DRAW_LAYER            = 10                      -- for draw ordering/not yet implemented
-BG_COLOR              = {  .3, .3, .3, .7}
-TEXT_COLOR            = {   1,  1,  1, .9}
-LINE_COLOR            = {  .5, .5, .5, .8}
-LINE_WIDTH            = 2
-ROUNDED_BORDERS       = 3
-ALPHA                 = .7
-PANEL_MIN_WIDTH       = 100
-PANEL_MIN_HEIGHT      = 32
-PADDING               = {top = 0, bottom = 0, left = 0, right = 0}
-MARGIN                = {top = 0, bottom = 0, left = 0, right = 0}
+local NAME            = "Panel"
+local DEFAULT_TEXT    = false
+local DRAW_LAYER      = 10                      -- for draw ordering/not yet implemented
+local BG_COLOR        = {  .3, .3, .3, .7}
+local TEXT_COLOR      = {   1,  1,  1, .9}
+local LINE_COLOR      = {  .5, .5, .5, .8}
+local LINE_WIDTH      = 2
+local ROUNDED_BORDERS = 3
+local ALPHA           = .7
+local PANEL_MIN_WIDTH  = 100
+local PANEL_MIN_HEIGHT = 32
+local PADDING         = {top = 0, bottom = 0, left = 0, right = 0}
+local MARGIN          = {top = 0, bottom = 0, left = 0, right = 0}
 
 function Panel:new(def)
     def = def or {}
@@ -30,12 +30,11 @@ function Panel:new(def)
     for k, v in pairs(def) do
         panel[k] = v
     end
-    -- then apply defaults for Panel's own fields if missing
-        -- panel.game            = panel.game            or nil
+    -- then apply defaults for Panel's own fields if missing        
         panel.name              = panel.name            or NAME
         panel.layer             = panel.layer           or DRAW_LAYER
-        panel.x                 = panel.x               or        0       --hardcoded
-        panel.y                 = panel.y               or        0      --hardcoded
+        panel.x                 = panel.x               or        0      
+        panel.y                 = panel.y               or        0      
         panel.w                 = panel.w               or PANEL_MIN_WIDTH
         panel.h                 = panel.h               or PANEL_MIN_HEIGHT
         panel.roundedBorders    = panel.roundedBorders  or ROUNDED_BORDERS
@@ -47,22 +46,54 @@ function Panel:new(def)
         panel.lineColor         = panel.lineColor       or {unpack(LINE_COLOR)}
         panel.alpha             = panel.alpha           or ALPHA
         panel.lineWidth         = panel.lineWidth       or LINE_WIDTH
-        panel.centered          = panel.centered        or false
-
-        -- visible defaults to true, but must respect an explicit false
-        if panel.visible == nil then panel.visible = true end
-
         -- fallback if only a number was passed for padding
         if type(panel.padding) == "number" then
           local p = panel.padding
           panel.padding = {top=p, bottom=p, left=p, right=p}
         end
-        panel.padding           = panel.padding         or PADDING
+        panel.padding           = panel.padding         or PADDING                
+        -- defaults for flags, more explicit
+        if panel.visible        == nil then panel.visible       = true end
+        if panel.centered       == nil then panel.centered      = false end
+        if panel.textCentered   == nil then panel.textCentered  = false end
+
+        -- components
+        panel.components  = {}
+
 
     return setmetatable(panel, { __index = self })
 end
 
-function Panel:update(dt) end
+function Panel:attach(component)  -- getting a ready instance handed, here have a duck
+  if type(component) ~= "table" then log(1, "!", "adding a bad component '".. self.name.."'", tostring(component), "@Panel") end
+
+  self.components = self.components or {}
+  component.parent    = self                   -- bind the instance to this panel; can't be mismatched
+  if component.attach then component:attach(self) end
+  table.insert(self.components, component)
+
+  --component attached
+
+  return component
+end
+
+function Panel:get(component)
+  for i, c in ipairs(self.components) do
+    if c.name == self.components[i].name then
+      return c
+    end
+  end
+  log(2, "!", "no component found @dim", component.. "@reset", "@panel")
+end
+
+function Panel:update(dt, input)
+  log(0, ">", "input:", input and "@green true" or "@red false", "@panel")
+  for i, component in ipairs(self.components) do
+    if component.update then component:update(dt, input) 
+    else log(2, "!", "@yellow "..tostring(self.name).." has a bad component! No update on ".. tostring(component.name), "@panel")
+    end
+  end
+end
 
 function Panel:render(game)
   if self.visible then
@@ -81,10 +112,18 @@ function Panel:render(game)
     love.graphics.rectangle('line', posX, posY, self.w, self.h, self.roundedBorders)
 
     if self.text then
+      
+      if self.textCentered then
+        local textWidth   = love.graphics.newText(game.fonts['medium'], self.text):getWidth()
+        local textHeight  = love.graphics.newText(game.fonts['medium'], self.text):getHeight()        
+        posX = (self.x + self.w/2) - textWidth  /2
+        posY = (self.y + self.h/2) - textHeight /2
+      end
+      
       love.graphics.setFont(game.fonts["medium"])
       love.graphics.setColor(self.textColor)
-      posX    = posX + self.padding.left
-      posY    = posY + self.padding.top
+      posX    = posX-- + self.padding.left
+      posY    = posY-- + self.padding.top
       love.graphics.print(self.text, posX, posY)
     end
 
@@ -104,6 +143,7 @@ end
 --   panel:center()                -- centre in the whole window (default)
 --   panel:center(800, 600)        -- centre in an explicit width/height
 --   panel:center(someLayout)      -- centre in anything carrying .w / .h
+
 function Panel:center(width, height)
   if type(width) == "table" then
     width, height = width.w, width.h

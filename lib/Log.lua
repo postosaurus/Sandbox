@@ -1,5 +1,13 @@
 local Log = {}
 
+Log.dict = {
+    [0] = "Error",
+    [1] = "Warning",
+    [2] = "Info",
+    [3] = "Debug",
+    [4] = "Verbose"
+}
+
 Log.ERROR   = 0     -- red bold
 Log.WARN    = 1     -- red
 Log.INFO    = 2     -- white
