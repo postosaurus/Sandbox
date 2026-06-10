@@ -16,7 +16,7 @@ Log.VERBOSE = 4     -- white
 
 Log.enabled             = true
 Log.showSubsystem       = false
-Log.width               = 90   -- column the source label is right-aligned to
+Log.width               = 120   -- column the source label is right-aligned to
 
 Log.levels = {
     default = Log.INFO

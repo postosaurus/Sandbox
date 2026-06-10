@@ -27,6 +27,7 @@ local MARGIN          = {top = 0, bottom = 0, left = 0, right = 0}
 function Panel:new(def)
     def = def or {}
     local panel = {}
+    log(0, "!", def.x, "@panel")
 
     -- copy everything from def onto the instance first
     for k, v in pairs(def) do
@@ -34,6 +35,8 @@ function Panel:new(def)
     end
     -- then apply defaults for Panel's own fields if missing        
         panel.name              = panel.name            or NAME
+        panel.type              = panel.type            or "Panel"
+        log(0, ">", panel.name.." was created", "@panel")
         panel.layer             = panel.layer           or DRAW_LAYER
         panel.x                 = panel.x               or        0      
         panel.y                 = panel.y               or        0      
@@ -55,17 +58,22 @@ function Panel:new(def)
         end
         panel.padding           = panel.padding         or PADDING                
         -- defaults for flags, more explicit
-        if panel.visible        == nil then panel.visible       = true end
+        if panel.visible        == nil then panel.visible       = true  end
         if panel.centered       == nil then panel.centered      = false end
         if panel.textCentered   == nil then panel.textCentered  = false end
+        if panel.fullscreen     == nil then panel.fullscreen    = false end        
+        -- the resting colour the panel returns to each frame; components only
+        -- tint on top of this, so no component ever has to "restore" it
+        panel.restingColor = { unpack(panel.backgroundColor) }
 
         -- components
         panel.components  = {}
 
-
+    
     return setmetatable(panel, { __index = self })
 end
 
+-- attach a component
 function Panel:attach(component)  -- getting a ready instance handed, here have a duck
   if type(component) ~= "table" then log(1, "!", "adding a bad component '".. self.name.."'", tostring(component), "@Panel") end
 
@@ -89,16 +97,31 @@ function Panel:get(componentName)
 end
 
 function Panel:update(dt, input)
-  log(0, ">", "input:", input and "@green true" or "@red false", "@panel")
+  -- reset to the resting colour first; each component re-tints when active, in
+  -- attach order, so the last attached wins (e.g. click > hover > rest)
+  self:setBackgroundColor(self.restingColor)
+  
   for i, component in ipairs(self.components) do
+  
     if component.update then component:update(dt, input) 
+  
     else log(2, "!", "@yellow "..tostring(self.name).." has a bad component! No update on ".. tostring(component.name), "@panel")
+  
     end
   end
 end
 
 function Panel:render(game)
   if self.visible then
+
+    --first check if we are full screen on the first call
+    if self.fullscreen then
+      --apply padding
+      self.x = self.padding.left
+      self.y = self.padding.top
+      self.w = game.w - self.padding.left - self.padding.right
+      self.h = game.h - self.padding.top  - self.padding.bottom
+    end
 
     if self.centered then self:center() end
     self:setAlpha(self.alpha)
@@ -119,13 +142,13 @@ function Panel:render(game)
         local textWidth   = love.graphics.newText(game.fonts['medium'], self.text):getWidth()
         local textHeight  = love.graphics.newText(game.fonts['medium'], self.text):getHeight()        
         posX = (self.x + self.w/2) - textWidth  /2
-        posY = (self.y + self.h/2) - textHeight /2
+        posY = (self.y + self.h/2) - textHeight 
       end
       
       love.graphics.setFont(game.fonts["medium"])
       love.graphics.setColor(self.textColor)
-      posX    = posX-- + self.padding.left
-      posY    = posY-- + self.padding.top
+      posX    = posX + self.padding.left
+      posY    = posY + self.padding.top
       love.graphics.print(self.text, posX, posY)
     end
 
@@ -138,6 +161,14 @@ end
 function Panel:setAlpha(a)
   self.backgroundColor[4] = a
   self.lineColor[4]       = a +.1
+end
+
+-- Copy an {r,g,b,a} into the panel's OWN backgroundColor table (no reference
+-- swap), so tint tables never alias each other and the per-frame reset in
+-- update() can't corrupt them. Components tint through this.
+function Panel:setBackgroundColor(c)
+  local bg = self.backgroundColor
+  bg[1], bg[2], bg[3], bg[4] = c[1], c[2], c[3], c[4]
 end
 
 -- Centres the panel inside a region. The panel knows nothing about "game" or

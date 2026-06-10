@@ -12,9 +12,9 @@ print("\27[33m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 print("\27[36m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~SANDBOX RUN~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
 print("\27[37m")
 log(1, ":", "Log loaded.", "@core")
-Log.levels.default = Log.INFO
-Log.focus("")
-Log.quiet("bootState")
+Log.levels.default = Log.VERBOSE
+Log.focus(Log.DEBUG,  "layout")
+-- Log.quiet("bootState")
 --     ["x"] = Log.ERROR,
 --     ["!"] = Log.WARN,
 --     [":"] = Log.INFO

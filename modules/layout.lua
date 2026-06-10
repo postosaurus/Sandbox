@@ -10,30 +10,35 @@ Layout.__index          = Layout
 function Layout:new(def)
     log(3, "-", "new Layout instances created", "@Layout")
     def = def or {}
-        def.w           = def.w             or 100
-        def.h           = def.h             or 100
+        def.game        = def.game                  -- needs a game reference early one
+        def.w           = def.w             or 400
+        def.h           = def.h             or 400
         def.margin      = def.margin        or 5
         def.padding     = def.padding       or 0    --confusing with the panel that has Vec4 padding
         def.elements    = def.elements      or {} -- def table for Panel creation
-        def.panels      = def.panels        or {} -- hold Panel instances
-    return setmetatable(def, self)
+        def.panels      = def.panels        or {} -- hold Panel instances        
+        def.fullscreen  = def.fullscreen    or false
+    return setmetatable(self, def)
 end
 
 -- adds an element to the layout
-function Layout:add(order, name, widthFactor, heightFactor)
-
+function Layout:add(order, name, xFactor, yFactor)
+    log(2, ">", "Layout:add()"..tostring(order, name, xFactor, yFactor), "@layout")
     table.insert(self.elements, {
-        order        = order,
+        order        = order,         
         name         = name,
-        widthFactor  = widthFactor,   -- fraction of the layout width  (0..1)
-        heightFactor = heightFactor,  -- fraction of the layout height (0..1)
+        xFactor      = xFactor,   -- fraction of the layout width  (0..1)
+        yFactor      = yFactor,  -- fraction of the layout height (0..1)
     })
 end
 
 --makes the Layout with the elements added
-function Layout:make()    
+function Layout:make(ctx)    
     log(3, "-", "Layout:make()", "@Layout")
- 
+    if self.fullscreen then
+        self.w = ctx.w
+        self.h = ctx.h
+    end
 
     --setting margin for the layout and recalculate dimensions
     local posX = self.margin
@@ -65,8 +70,8 @@ function Layout:make()
         log(5, ">", "Creating panel @dim "..tostring(elm.name), "@Layout")
 
         --calculate the width and height from the factors given to :add()
-        local width     = layoutWidth  * elm.widthFactor
-        local height    = layoutHeight * elm.heightFactor
+        local width     = layoutWidth  * elm.xFactor
+        local height    = layoutHeight * elm.yFactor
 
         -- keyed by name so panels can be looked up later: self.panels["help"]
         self.panels[elm.name] = Panel:new({
@@ -91,6 +96,7 @@ function Layout:make()
 
     -- build the draw order once here, instead of re-sorting every frame in :render()
     self.renderOrder = self:sortPanelsByOrder(self.panels)
+    log(0, "!", "made layout", "@layout")
 end
 
 function Layout:render(game)

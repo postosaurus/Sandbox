@@ -1,12 +1,11 @@
 -- clickComponent.lua
--- Component for Panels: turns the parent into a clickable target. Fires
--- onSelect on a press+release that both land inside the parent, and (if given a
--- clickColor) tints while held. It only writes the click colour -- restoring the
--- resting colour is HoverComponent's job -- so attach Hover BEFORE Click and the
--- precedence falls out as click > hover > rest with no shared-field fight.
+-- Component for Panels: turns the parent into a clickable target. Fires onSelect
+-- on a press+release that both land inside the parent, and (if given a
+-- clickColor) tints while held. It only paints its tint when clicked -- the
+-- panel resets to its resting colour each frame, so attach Click AFTER Hover and
+-- the precedence falls out as click > hover > rest with no shared-field fight.
 
 local log                     =   require "foundation.log"
-local unpack                  =   table.unpack or unpack
 
 local Component               =   require "modules.component"
 local ClickComponent          =   setmetatable({}, { __index = Component })
@@ -23,10 +22,6 @@ function ClickComponent:new(def)
     return Component.new(self, def)
 end
 
-function ClickComponent:attach(parent)
-    self.defaultColor = {unpack(self.parent.backgroundColor)}
-end
-
 function ClickComponent:update(dt, input)
     local mX, mY = input:getMouse()
     local over   = self.parent:contains(mX, mY)
@@ -37,15 +32,18 @@ function ClickComponent:update(dt, input)
 
     -- release is checked unconditionally (not gated by `over`), so a press that
     -- drags off and releases outside clears cleanly instead of sticking.
+    
+    -- we need input/event control
     if input:mouseWasReleased(1) then
-        if self.clicked and over then self:onSelect() end
+        if self.clicked and over then 
+            -- self:onSelect() 
+            log(0, "x", "Line 39: we need an action system tehre is no more onSelect function")
+        end
         self.clicked = false
     end
 
     if self.clicked and over and self.clickColor then
-        self.parent.backgroundColor = self.clickColor
-    else
-        self.parent.backgroundColor = self.defaultColor
+        self.parent:setBackgroundColor(self.clickColor)
     end
 end
 
