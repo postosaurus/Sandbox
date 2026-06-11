@@ -27,8 +27,6 @@ local MARGIN          = {top = 0, bottom = 0, left = 0, right = 0}
 function Panel:new(def)
     def = def or {}
     local panel = {}
-    log(0, "!", def.x, "@panel")
-
     -- copy everything from def onto the instance first
     for k, v in pairs(def) do
         panel[k] = v
@@ -36,7 +34,7 @@ function Panel:new(def)
     -- then apply defaults for Panel's own fields if missing        
         panel.name              = panel.name            or NAME
         panel.type              = panel.type            or "Panel"
-        log(0, ">", panel.name.." was created", "@panel")
+        log(4, ">", panel.name.." was created", "@panel")
         panel.layer             = panel.layer           or DRAW_LAYER
         panel.x                 = panel.x               or        0      
         panel.y                 = panel.y               or        0      

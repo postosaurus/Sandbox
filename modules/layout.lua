@@ -12,13 +12,9 @@ function Layout:new(def)
     log(3, "-", "new Layout instances created", "@Layout")
     def = def or {}
         def.game        = def.game                  -- needs a game reference early one
-        def.w           = def.w             or 400
-        def.h           = def.h             or 400
-        def.margin      = def.margin        or 5
-        def.padding     = def.padding       or 0    --confusing with the panel that has Vec4 padding
+        def.margin      = def.margin        or 5        
         def.elements    = def.elements      or {} -- def table for Panel creation
-        def.panels      = def.panels        or {} -- hold Panel instances        
-        def.fullscreen  = def.fullscreen    or false
+        def.panels      = def.panels        or {} -- hold Panel instances                
     return setmetatable(def, self)
 end
 
@@ -26,7 +22,7 @@ end
 function Layout:add(order, name, xFactor, yFactor)
     log(2, ">", "Layout:add()", order, name, xFactor, yFactor)
     
-    -- log(2, ">", "Layout:add()"..tostring(order.. name.. xFactor .. yFactor), "@layout")
+    log(2, ">", "Layout:add()"..tostring(order.. name.. xFactor .. yFactor), "@layout")
     table.insert(self.elements, {
         order        = order,         
         name         = name,
@@ -35,9 +31,58 @@ function Layout:add(order, name, xFactor, yFactor)
     })
 end
 
---makes the Layout with the elements added
+function Layout:update(dt, game)
+
+    log(2, ">", "gameDimension", tostring(game), "@layout", "@Layout")
+    -- grab the current window dimensions
+    local w = game.w
+    local h = game.h
+
+    -- update the layout dimensions
+    local posX = self.margin
+    local posY = self.margin
+    local layoutWidth  = w - self.margin * 2
+    local layoutHeight = h - self.margin * 2
+
+    -- update the layout debug panel
+    if self.layoutPanel then
+        self.layoutPanel.x = posX
+        self.layoutPanel.y = posY
+        self.layoutPanel.w = layoutWidth
+        self.layoutPanel.h = layoutHeight
+    end
+
+    -- cursor for positioning
+    local cursor = { x = posX, y = posY }
+
+    -- update each panel
+    for _, elm in ipairs(self.elements) do
+        local panel = self.panels[elm.name]
+        if panel then
+            local width  = layoutWidth  * elm.xFactor
+            local height = layoutHeight * elm.yFactor
+
+            panel.x = cursor.x + (self.padding or 0)
+            panel.y = cursor.y + (self.padding or 0)
+            panel.w = width  - (self.padding or 0) * 2
+            panel.h = height - (self.padding or 0) * 2
+
+            -- move cursor
+            cursor.x = cursor.x + width
+
+            -- wrap to next row if needed
+            if cursor.x >= posX + layoutWidth then
+                cursor.x = posX
+                cursor.y = cursor.y + height
+            end
+        end
+    end
+end
+
+-- returns the panels ina sorted list
 function Layout:make(ctx)    
-    log(3, "-", "Layout:make()", "@Layout")
+
+    log(3, "-", "Layout:make() ctx: ", ctx and "@green true" or "@red false", "@Layout")
     if self.fullscreen then
         self.w = ctx.w
         self.h = ctx.h
@@ -57,8 +102,7 @@ function Layout:make(ctx)
         h           = layoutHeight,
         margin     = 10,
         alpha       = .2
-    })
-    log(4, "-", "Debug Panel created", "@Layout")
+    }) 
 
     -- cursor persists across elements: starts at the layout's top-left margin
     local cursor = {
@@ -99,21 +143,18 @@ function Layout:make(ctx)
 
     -- build the draw order once here, instead of re-sorting every frame in :render()
     self.renderOrder = self:sortPanelsByOrder(self.panels)
-    log(0, "!", "made layout", "@layout")
+    log(0, "!", "made layout", "@layout")    
+
+    return self:sortPanelsByOrder(self.panels)
 end
 
 function Layout:render(game)
 
-    love.graphics.setColor(.4, 0, 0, .4)
-    love.graphics.rectangle("fill", 0, 0, self.w, self.h)
 
-    -- Debug only
-    if game.debug then
+
         self.layoutPanel:render(game)
-    end
-
-    -- draw in the order computed once by :make()
-    for _, panel in ipairs(self.renderOrder) do
+        -- draw in the order computed once by :make()
+    for _, panel in pairs(self.renderOrder) do
         if panel.render then panel:render(game) end
     end
 end

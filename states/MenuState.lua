@@ -1,9 +1,13 @@
 local Layout                =   require "modules.layout"
 local BaseState             =   require "foundation.BaseState"
 
+local Prefab           =    require "modules.prefab"     
+local Hover             = require "modules.components.hoverComponent"
+
 local MenuState        =   setmetatable({}, { __index = BaseState })
 MenuState.__index      =   MenuState
 MenuState.name         =   "MenuState"
+
 -- its panels draw text, so the host context must supply fonts (see CONTEXT.md)
 MenuState.requires     =   {"fonts"}
 
@@ -16,26 +20,24 @@ end
 
 function MenuState:enter(enterParams)
     log(0, "_", "Entering MenuState", "game-reference:", self.game and "@green true" or "@red false", "@reset", "@MenuState")
+    self.panels = Prefab.doTheMagic(self.game, self.name)
+end
 
-    -- screen size comes from love.graphics, never from the context (CONTEXT.md)
-    local screenW, screenH = love.graphics.getDimensions()
-    self.layout = Layout:new({
-        w                   =   screenW,
-        h                   =   screenH,
-        margin              =   10,
-        padding             =   5
-    })
+function MenuState:update(dt)
+    
+    for _, obj in ipairs(self.panels) do
 
-    -- something buggy with the layout...
-    self.layout:add(1, "inventory",    .6, .6)
-    self.layout:add(2, "description",  .4, .6)
-    self.layout:add(3, "help",          1, .4)
-    self.layout:make()
-
+        if obj.update then 
+            obj:update(dt, self.game)
+        end
+    end    
 end
 
 function MenuState:render()
-    self.layout:render(self.game)
+    
+    for _, panel in ipairs(self.panels) do
+        panel:render(self.game)
+    end
     
 end
 

@@ -1,5 +1,6 @@
 -- prefab.lua
 -- handle how prefabs in this project are handled
+
 local utils         = require "foundation.util"
 local log           = require "foundation.log"
 local compRegistry  = require "modules.components.ComponentRegistry"
@@ -9,14 +10,17 @@ local objRegistry   =   {
                         Layout       = require "modules.layout",
                         Button       = require "modules.button",
                         }
-local Prefab        =   {}
+
+                        local Prefab        =   {}
 Prefab.__index      = Prefab
 Prefab.PREFABS_FOLDER         = "modules.prefabs"
 
 function Prefab.doTheMagic(game, prefabName)
+    log(0, ">", "Prefabe magic received: ", tostring(game), tostring(prefabName), "@prefab")
     local theList = {}
-
+    local g = game
     local moduleName        = tostring(Prefab.PREFABS_FOLDER..".pre" .. tostring(prefabName))
+    log(1, ">", "@red tying to load "..moduleName)
     local prefabDatatabel   = require(moduleName)
 
     for _, prefab in ipairs(prefabDatatabel) do
@@ -26,18 +30,22 @@ function Prefab.doTheMagic(game, prefabName)
             --checking for Layout 
             if prefab.type == 'Layout' then
                 
-                local layout = objRegistry["Layout"]:new(prefab.layout)
-                layout.game = game
-                for _, el in ipairs(prefab.elements) do
+                local layout = objRegistry["Layout"]:new(prefab)
+                local layoutPanels = {}
+                
+                for _, el in ipairs(prefab.layout) do   -- layout needs to be renamed also on
                     utils.tprint(el)
                     log(0, ">","whats behind el: ".. utils.tprint(el), "@prefab")
                     
                     layout:add(el.order, el.name, el.xFactor, el.yFactor)
                 end
-                layout:make()
-                -- layout.game = game
 
+                -- transport from the sorted list to theList
+                layout.elemtens = layout:make(g)
                 table.insert(theList, layout)
+                -- for k, panel in pairs(layoutPanels) do
+                    
+                -- end
             else
                 --> Not a layer here
                 log(0, ":", utils.tprint(prefab.x), "@prefab")

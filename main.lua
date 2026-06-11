@@ -13,7 +13,7 @@ print("\27[36m~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~SANDBOX RUN~~~~~~~~~~~~~~~~~~~
 print("\27[37m")
 log(1, ":", "Log loaded.", "@core")
 Log.levels.default = Log.VERBOSE
-Log.focus(Log.DEBUG,  "layout")
+-- Log.focus(Log.DEBUG,  "layout")
 -- Log.quiet("bootState")
 --     ["x"] = Log.ERROR,
 --     ["!"] = Log.WARN,
@@ -57,7 +57,8 @@ function love.load()
         game.h, 
         {
             fullscreen  =   false,
-            vsync       =   true
+            vsync       =   true,
+            resizable   =   true
         }
     )        
     love.window.setPosition(WINDOW_POS_X, WINDOW_POS_Y) 
@@ -70,7 +71,7 @@ function love.load()
     end
     game.stateMachine = StateMachine:new(states, game)
     
-    game.stateMachine:change("boot")
+    game.stateMachine:change("menuMaker")
 
     log(0, ":", "Core successfully loaded.", "@core")
     print("\27[31m")
@@ -137,4 +138,11 @@ end
 
 function love.mousereleased(x, y, button)
     game.input:mousereleased(x, y, button)
+end
+
+function love.resize(w, h)
+    log(2, ">", "Window resized", w, h, "@core")
+-- get real dimensions
+  game.w = w
+  game.h = h
 end

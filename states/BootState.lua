@@ -25,10 +25,9 @@
          
         self.actionSystem = ActionSystem:new()
         self.actionSystem.game = self.game
-        -- setting up prefab 
-        local prefab    = Prefab
+
         -- letting prefab do its magic an voila
-        self.elements = prefab.doTheMagic(self.game, self.name) 
+        self.elements = Prefab:doTheMagic(self.game, self.name) 
     end
 
     function BootState:update(dt)
